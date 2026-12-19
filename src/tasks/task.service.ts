@@ -27,4 +27,9 @@ export class TaskService {
   remove(id: string, now: Date = new Date()): void {
     this.repo.update(id, { deletedAt: now });
   }
+
+  /** Undo of `remove`: the task returns with the status it had. */
+  restore(id: string): Task {
+    return this.repo.restore(id);
+  }
 }

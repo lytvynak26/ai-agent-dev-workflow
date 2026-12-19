@@ -43,4 +43,32 @@ describe('TaskRepository — tenant isolation', () => {
 
     expect(repo.findById(task.id)?.title).toBe('Original');
   });
+
+  it('restores a soft-deleted task', () => {
+    const repo = new TaskStore().forOrganization('org-a');
+    const task = repo.insert('Deleted by mistake');
+    repo.update(task.id, { deletedAt: new Date() });
+
+    const restored = repo.restore(task.id);
+
+    expect(restored.deletedAt).toBeNull();
+    expect(repo.findById(task.id)?.title).toBe('Deleted by mistake');
+  });
+
+  it('never restores another organization task', () => {
+    const store = new TaskStore();
+    const a = store.forOrganization('org-a');
+    const task = a.insert('Private');
+    a.update(task.id, { deletedAt: new Date() });
+
+    expect(() => store.forOrganization('org-b').restore(task.id)).toThrow(TaskNotFoundError);
+    expect(a.findById(task.id)).toBeUndefined();
+  });
+
+  it('refuses to restore a task that is not deleted', () => {
+    const repo = new TaskStore().forOrganization('org-a');
+    const task = repo.insert('Still active');
+
+    expect(() => repo.restore(task.id)).toThrow(TaskNotFoundError);
+  });
 });

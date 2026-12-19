@@ -37,4 +37,17 @@ describe('TaskService', () => {
     s.remove(task.id);
     expect(repo.list()).toEqual([]);
   });
+
+  it('restores a removed task with its status', () => {
+    const repo = new TaskStore().forOrganization('org-a');
+    const s = new TaskService(repo);
+    const task = s.create('Temporary');
+    s.changeStatus(task.id, 'in_progress');
+    s.remove(task.id);
+
+    const restored = s.restore(task.id);
+
+    expect(restored.status).toBe('in_progress');
+    expect(repo.list()).toHaveLength(1);
+  });
 });
