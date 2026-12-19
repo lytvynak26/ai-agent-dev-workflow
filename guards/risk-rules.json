@@ -1,9 +1,28 @@
 {
   "high": [
-    { "pattern": "\\.repository\\.ts$", "reason": "data access / tenant isolation" },
-    { "pattern": "^\\.github/", "reason": "CI and its gates" },
-    { "pattern": "^guards/", "reason": "rules of the gates" },
-    { "pattern": "^scripts/", "reason": "gate implementations" },
-    { "pattern": "^package(-lock)?\\.json$", "reason": "dependencies" }
+    {
+      "pattern": "\\.repository\\.ts$",
+      "reason": "data access / tenant isolation"
+    },
+    {
+      "pattern": "^\\.github/",
+      "reason": "CI and its gates"
+    },
+    {
+      "pattern": "^guards/",
+      "reason": "rules of the gates"
+    },
+    {
+      "pattern": "^harness/",
+      "reason": "ratchet baselines (may only fall)"
+    },
+    {
+      "pattern": "^scripts/",
+      "reason": "gate implementations"
+    },
+    {
+      "pattern": "^package(-lock)?\\.json$",
+      "reason": "dependencies"
+    }
   ]
 }

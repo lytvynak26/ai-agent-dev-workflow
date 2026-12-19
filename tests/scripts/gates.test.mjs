@@ -1,9 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { classify } from '../../scripts/classify-risk.mjs';
 import { lintDoc } from '../../scripts/lint-docs.mjs';
 import { measure as measureSize } from '../../scripts/pr-size.mjs';
 import { compare, lowered, measure as measureRatchet } from '../../scripts/ratchet.mjs';
-import { check } from '../../scripts/repo-test-gate.mjs';
+import { check, testFor } from '../../scripts/repo-test-gate.mjs';
 import { failedCases, isFix, witnessTests } from '../../scripts/witness.mjs';
 
 describe('pr-size', () => {
@@ -35,10 +36,17 @@ describe('repo-test-gate', () => {
   it('passes when no repository code changed', () => {
     expect(check(['src/tasks/task.service.ts']).ok).toBe(true);
   });
+  it('maps a repository file to its own test', () => {
+    expect(testFor('src/tasks/task.repository.ts')).toBe('tests/tasks/task.repository.test.ts');
+  });
   it('fails when repository code changes without a repository test', () => {
     expect(check(['src/tasks/task.repository.ts', 'tests/tasks/task.service.test.ts']).ok).toBe(false);
   });
-  it('passes when a repository test changes too', () => {
+  it('fails when only an unrelated repository test changes', () => {
+    const files = ['src/tasks/task.repository.ts', 'tests/orders/order.repository.test.ts'];
+    expect(check(files)).toMatchObject({ ok: false, missing: ['src/tasks/task.repository.ts'] });
+  });
+  it('passes when its own repository test changes too', () => {
     expect(check(['src/tasks/task.repository.ts', 'tests/tasks/task.repository.test.ts']).ok).toBe(true);
   });
 });
@@ -89,5 +97,21 @@ describe('ratchet', () => {
   it('update only lowers', () => {
     expect(lowered({ escapes: 5, 'lines:new.ts': 400 }, { escapes: 1 })).toEqual({ escapes: 1 });
     expect(lowered({ escapes: 0 }, { escapes: 3, 'lines:old.ts': 200 })).toEqual({ escapes: 0 });
+  });
+});
+
+describe('the real rules protect the gates themselves', () => {
+  const rules = JSON.parse(readFileSync('guards/risk-rules.json', 'utf8'));
+  it.each(['guards/pr-size.json', 'harness/baseline.json', '.github/workflows/ci.yml', '.github/CODEOWNERS', 'scripts/witness.mjs'])(
+    '%s is high risk',
+    (file) => {
+      expect(classify([file], rules).label).toBe('risk:high');
+    },
+  );
+  it('CODEOWNERS assigns an owner to every protected path', () => {
+    const text = readFileSync('.github/CODEOWNERS', 'utf8');
+    for (const path of ['/guards/', '/.github/', '/harness/', '/scripts/']) {
+      expect(text).toMatch(new RegExp(`^${path.replace(/[./]/g, '\\$&')}\\s+@\\S+`, 'm'));
+    }
   });
 });

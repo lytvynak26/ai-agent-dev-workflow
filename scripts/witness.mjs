@@ -23,8 +23,10 @@ if (isMain(import.meta.url)) {
   const tests = witnessTests(changedFiles(base));
   if (tests.length === 0) fail('A fix PR must add or change a test that fails on the old code');
 
+  let verdict = '';
   const dir = resolve('.witness');
   rmSync(dir, { recursive: true, force: true });
+  git('worktree', 'prune');
   git('worktree', 'add', '--detach', dir, git('merge-base', base, 'HEAD'));
   try {
     for (const t of tests) {
@@ -39,9 +41,11 @@ if (isMain(import.meta.url)) {
       // A non-zero exit is expected: the witness must fail on the old code.
     }
     const failed = existsSync(out) ? failedCases(JSON.parse(readFileSync(out, 'utf8'))) : 0;
-    if (failed === 0) fail('The PR tests pass on the old code too: they do not prove the fix');
-    console.log(`Witness found: ${failed} test case(s) fail on the old code and pass with the fix`);
+    if (failed === 0) verdict = 'The PR tests pass on the old code too: they do not prove the fix';
+    else console.log(`Witness found: ${failed} test case(s) fail on the old code and pass with the fix`);
   } finally {
     git('worktree', 'remove', '--force', dir);
   }
+  // Fail only after the worktree is gone: process.exit inside try would skip `finally`.
+  if (verdict) fail(verdict);
 }
