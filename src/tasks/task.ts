@@ -20,3 +20,4 @@ export const VALID_TRANSITIONS: Readonly<Record<TaskStatus, readonly TaskStatus[
 export function canTransition(from: TaskStatus, to: TaskStatus): boolean {
   return VALID_TRANSITIONS[from].includes(to);
 }
+const z = 1 as any;
