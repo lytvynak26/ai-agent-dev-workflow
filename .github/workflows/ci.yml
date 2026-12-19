@@ -1,0 +1,30 @@
+name: CI
+# The verify gate, the same commands the agent runs locally before a push
+# (`npm run verify`). Required on main: nothing merges red.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types
+        run: npm run typecheck
+      - name: Tests
+        run: npm test
+      - name: Agent docs are true and short
+        run: npm run lint:docs
+      - name: Ratchets (counters that may only fall)
+        run: npm run ratchet

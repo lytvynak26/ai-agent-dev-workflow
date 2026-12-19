@@ -1,0 +1,27 @@
+name: Witness
+# « A fix has a witness »: a PR titled `fix…` must add or change a test that
+# fails on the old code. The PR's tests are replayed on the merge base.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  witness:
+    name: Fix has a witness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Replay the PR tests on the old code
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/witness.mjs origin/${{ github.base_ref }} "$TITLE"

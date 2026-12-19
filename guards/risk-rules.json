@@ -1,0 +1,9 @@
+{
+  "high": [
+    { "pattern": "\\.repository\\.ts$", "reason": "data access / tenant isolation" },
+    { "pattern": "^\\.github/", "reason": "CI and its gates" },
+    { "pattern": "^guards/", "reason": "rules of the gates" },
+    { "pattern": "^scripts/", "reason": "gate implementations" },
+    { "pattern": "^package(-lock)?\\.json$", "reason": "dependencies" }
+  ]
+}

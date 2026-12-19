@@ -1,0 +1,45 @@
+name: PR Gate
+# Deterministic checks of every pull request: path and content rules, no LLM.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  size:
+    name: PR size
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: node scripts/pr-size.mjs origin/${{ github.base_ref }}
+
+  repo-test:
+    name: Repository code has a repository test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: node scripts/repo-test-gate.mjs origin/${{ github.base_ref }}
+
+  classify:
+    name: Classify risk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Label the PR risk:low or risk:high
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          label=$(node scripts/classify-risk.mjs origin/${{ github.base_ref }})
+          other=$([ "$label" = "risk:high" ] && echo "risk:low" || echo "risk:high")
+          gh label create "$label" --force >/dev/null
+          gh pr edit "$PR" --add-label "$label" --remove-label "$other" || gh pr edit "$PR" --add-label "$label"

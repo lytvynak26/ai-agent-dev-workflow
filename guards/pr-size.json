@@ -1,0 +1,6 @@
+{
+  "maxLines": 800,
+  "warnLines": 400,
+  "maxFiles": 20,
+  "excluded": ["^tests/", "^package-lock\\.json$", "^harness/"]
+}

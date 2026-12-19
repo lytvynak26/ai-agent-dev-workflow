@@ -1,0 +1,24 @@
+{
+  "name": "ai-agent-dev-workflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo of a software development process where an AI agent writes the code and deterministic checks keep it safe.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint:docs": "node scripts/lint-docs.mjs",
+    "ratchet": "node scripts/ratchet.mjs check",
+    "ratchet:update": "node scripts/ratchet.mjs update",
+    "verify": "npm run typecheck && npm test && npm run lint:docs && npm run ratchet"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "~5.9",
+    "vitest": "^3.2.7"
+  }
+}

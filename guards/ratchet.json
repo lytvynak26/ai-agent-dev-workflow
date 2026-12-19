@@ -1,0 +1,4 @@
+{
+  "maxFileLines": 150,
+  "escapePatterns": ["as any", "@ts-ignore", "@ts-expect-error", "eslint-disable"]
+}
