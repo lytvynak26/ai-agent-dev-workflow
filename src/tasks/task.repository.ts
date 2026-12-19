@@ -47,6 +47,15 @@ export class TaskRepository {
       .map((t) => ({ ...t }));
   }
 
+  /** Brings a soft-deleted task of this organization back. Anything else is "not found". */
+  restore(id: string): Task {
+    const row = this.rows.get(id);
+    if (!row || row.organizationId !== this.organizationId || !row.deletedAt) throw new TaskNotFoundError(id);
+    const next = { ...row, deletedAt: null };
+    this.rows.set(id, next);
+    return { ...next };
+  }
+
   update(id: string, patch: Partial<Pick<Task, 'title' | 'status' | 'deletedAt'>>): Task {
     const current = this.findById(id);
     if (!current) throw new TaskNotFoundError(id);
